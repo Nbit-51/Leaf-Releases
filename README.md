@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#download">Download</a> ·
+  <a href="#install">Install</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#features">Features</a> ·
   <a href="#supported-formats">Formats</a> ·
@@ -26,45 +26,57 @@
 
 ---
 
-## Download
+## Install
 
-Grab the latest standalone binary from the [**Releases**](https://github.com/Nbit-51/Leaf-Releases/releases) page:
+### Scoop (recommended)
+
+```powershell
+scoop bucket add leaf https://github.com/Nbit-51/Leaf-Releases
+scoop install leaf
+```
+
+To update later: `scoop update leaf`.
+
+### Manual download
+
+Grab the latest standalone zip from [**Releases**](https://github.com/Nbit-51/Leaf-Releases/releases), extract it, and run `leaf.exe`:
 
 | Version | Platform | Archive | Contents |
 | --- | --- | --- | --- |
-| `v0.2.0` | Windows x86-64 | `leaf-v0.2.0-win-x64.zip` | Static `leaf.exe` (~2.1 MiB), `LICENSE`, `README.md` |
+| `v0.2.0` | Windows x86-64 | [`leaf-v0.2.0-win-x64.zip`](https://github.com/Nbit-51/Leaf-Releases/releases/download/v0.2.0/leaf-v0.2.0-win-x64.zip) | Static `leaf.exe` (~2.1 MiB), `LICENSE`, `README.md` |
 
-Verify integrity against [`SHA256SUMS.txt`](SHA256SUMS.txt):
-
-```powershell
-Get-FileHash leaf-v0.2.0-win-x64.zip -Algorithm SHA256
-```
+Verify against [`SHA256SUMS.txt`](SHA256SUMS.txt): `Get-FileHash leaf-v0.2.0-win-x64.zip -Algorithm SHA256`.
 
 Requires **Windows 10/11 (x86-64)**; AVX2 + FMA recommended. Use ASCII file paths on Windows.
 
 ## Quick Start
 
-Unzip `leaf-v0.2.0-win-x64.zip` and run `leaf.exe` directly:
+Go from zero to your first generated token in three steps (PowerShell):
 
 ```powershell
-# 1. Import a GGUF model and emit its standalone tokenizer.json
-leaf import qwen2.5-0.5b-instruct-q4_k_m.gguf -o model.leaf --emit-tokenizer=tokenizer.json
+# 1. Download a small public model (Qwen2.5-0.5B-Instruct Q4_K_M, ~469 MiB)
+curl.exe -L -o qwen2.5-0.5b.gguf "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf"
 
-# 2. Run a prompt (4 unpinned threads, spin=0 — stays responsive beside your apps)
+# 2. Import GGUF -> .leaf and emit tokenizer.json (no Python required)
+leaf import qwen2.5-0.5b.gguf -o model.leaf --emit-tokenizer=tokenizer.json
+
+# 3. Run (4 unpinned threads, spin=0 — stays responsive beside your apps)
 leaf run model.leaf --tokenizer=tokenizer.json `
   --prompt="Write a Python function to merge overlapping intervals." `
   --chat-template --max-tokens=128 --threads=4 --abits=8 --kv-bits=8 --worker-spin-us=0
-
-# 3. Interactive chat
-leaf chat model.leaf --tokenizer=tokenizer.json --threads=4 --abits=8 --kv-bits=8 --worker-spin-us=0
-
-# 4. Local OpenAI-compatible HTTP/SSE server
-leaf serve model.leaf --tokenizer=tokenizer.json --host=127.0.0.1 --port=8080 --threads=4 --abits=8 --kv-bits=8
 ```
 
-### Automation
+*Want stronger coding output? Swap the URL in step 1 for [`qwen2.5-coder-3b-instruct-q4_k_m.gguf`](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF/resolve/main/qwen2.5-coder-3b-instruct-q4_k_m.gguf) (~2.0 GiB).*
+
+### Chat, Serve & Automation
 
 ```powershell
+# Interactive chat
+leaf chat model.leaf --tokenizer=tokenizer.json --threads=4 --abits=8 --kv-bits=8 --worker-spin-us=0
+
+# Local OpenAI-compatible HTTP/SSE server
+leaf serve model.leaf --tokenizer=tokenizer.json --host=127.0.0.1 --port=8080 --threads=4 --abits=8 --kv-bits=8
+
 # Structured JSON Schema extraction
 leaf run model.leaf --tokenizer=tokenizer.json --prompt-file=note.txt `
   --json-schema=schema.json --chat-template --max-tokens=96 --threads=4 --abits=8 --worker-spin-us=0

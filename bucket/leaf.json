@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "description": "Fast, lightweight CPU inference runtime for local coding, chat, and automation models (single zero-Python binary).",
+    "homepage": "https://github.com/Nbit-51/Leaf-Releases",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Nbit-51/Leaf-Releases/releases/download/v0.2.0/leaf-v0.2.0-win-x64.zip",
+            "hash": "1a5400c74fab160717f9964152671fa462d8424d6bc6ccb1957e098a40e76cf7"
+        }
+    },
+    "bin": "leaf.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Nbit-51/Leaf-Releases/releases/download/v$version/leaf-v$version-win-x64.zip"
+            }
+        }
+    }
+}
